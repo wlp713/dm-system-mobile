@@ -962,45 +962,36 @@
     </main>
     <!-- [移动端] 移动端自适应 JS：浮动菜单按钮 + 抽屉导航 -->
     <script>
-    // ========== 移动端自适应逻辑 ==========
+    // ========== 移动端菜单逻辑 ==========
+    // CSS 使用 @media 处理布局，JS 只负责菜单交互
     (function() {
-        // ---- 判断是否移动端 ----
-        function isMobile() { return window.innerWidth <= 768; }
+        var isMobile = window.innerWidth <= 768;
+        if (!isMobile) return;
         
-        if (!isMobile()) return;
-        
-        // 给 body 加标识 class，移动端 CSS 全部依赖此 class
-        document.body.classList.add('is-mobile');
-        
-        // ---- 从现有侧栏提取导航数据 ----
         var sidebar = document.getElementById('sidebar');
         if (!sidebar) return;
         
+        // 从侧栏提取导航数据
         var navItems = [];
-        var navLinks = sidebar.querySelectorAll('.nav-link');
-        navLinks.forEach(function(link) {
+        sidebar.querySelectorAll('.nav-link').forEach(function(link) {
             var onclick = link.getAttribute('onclick') || '';
-            // 提取 pageId: showPage('p-xxx', this)
             var match = onclick.match(/showPage\(\s*['"]([^'"]+)['"]/);
             var pageId = match ? match[1] : '';
             var icon = (link.querySelector('i') || {}).outerHTML || '';
             var text = (link.querySelector('span') || link).innerText || '';
-            if (pageId) {
-                navItems.push({ pageId: pageId, icon: icon, text: text });
-            }
+            if (pageId) navItems.push({ pageId: pageId, icon: icon, text: text });
         });
-        
         if (navItems.length === 0) return;
         
-        // ---- 创建遮罩层 ----
+        // 创建遮罩
         var overlay = document.createElement('div');
         overlay.id = 'mobile-drawer-overlay';
         document.body.appendChild(overlay);
         
-        // ---- 创建抽屉菜单 ----
+        // 创建抽屉菜单
         var drawer = document.createElement('div');
         drawer.id = 'mobile-drawer';
-        drawer.innerHTML = 
+        drawer.innerHTML =
             '<div id="mobile-drawer-header">' +
                 '<span><i class="fa-solid fa-layer-group"></i> Daily Management</span>' +
                 '<button id="mobile-drawer-close"><i class="fa-solid fa-xmark"></i></button>' +
@@ -1013,95 +1004,55 @@
             '</div>';
         document.body.appendChild(drawer);
         
-        // ---- 创建浮动按钮 ----
+        // 创建浮动按钮
         var fab = document.createElement('button');
         fab.id = 'mobile-menu-btn';
         fab.innerHTML = '<i class="fa-solid fa-bars"></i>';
         fab.setAttribute('aria-label', '菜单');
         document.body.appendChild(fab);
         
-        // ---- 状态 ----
-        var isOpen = false;
+        function closeDrawer() {
+            drawer.classList.remove('open');
+            overlay.classList.remove('show');
+            fab.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        }
         
         function openDrawer() {
             drawer.classList.add('open');
             overlay.classList.add('show');
-            isOpen = true;
             fab.innerHTML = '<i class="fa-solid fa-xmark"></i>';
         }
         
-        function closeDrawer() {
-            drawer.classList.remove('open');
-            overlay.classList.remove('show');
-            isOpen = false;
-            fab.innerHTML = '<i class="fa-solid fa-bars"></i>';
-        }
-        
-        function toggleDrawer() {
-            if (isOpen) closeDrawer();
+        // 事件
+        fab.onclick = function() {
+            if (drawer.classList.contains('open')) closeDrawer();
             else openDrawer();
-        }
+        };
+        overlay.onclick = closeDrawer;
+        document.getElementById('mobile-drawer-close').onclick = closeDrawer;
         
-        // ---- 事件绑定 ----
-        fab.addEventListener('click', function(e) {
-            e.stopPropagation();
-            toggleDrawer();
-        });
-        
-        overlay.addEventListener('click', closeDrawer);
-        
-        document.getElementById('mobile-drawer-close').addEventListener('click', closeDrawer);
-        
-        // 导航按钮点击 → 切换页面 + 关闭抽屉
+        // 导航点击
         drawer.querySelectorAll('.mobile-nav-item').forEach(function(btn) {
-            btn.addEventListener('click', function() {
+            btn.onclick = function() {
                 var pageId = this.getAttribute('data-page');
-                // 找到原侧栏中对应的按钮并触发原 showPage 逻辑
                 var originalBtn = sidebar.querySelector('.nav-link[onclick*="' + pageId + '"]');
                 if (originalBtn) {
-                    // 高亮
                     sidebar.querySelectorAll('.nav-link').forEach(function(l) { l.classList.remove('active'); });
                     originalBtn.classList.add('active');
                     var pageEl = document.getElementById(pageId);
                     if (pageEl) {
                         document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
                         pageEl.classList.add('active');
-                        // 显示 toast 反馈
                         if (typeof showToast === 'function') {
-                            showToast('fa-solid fa-arrow-right', btn.textContent.trim());
+                            showToast('fa-solid fa-arrow-right', (btn.querySelector('span')||btn).textContent.trim());
                         }
-                        // 触发页面渲染
-                        if (pageId === 'p-input' && typeof renderInputTable === 'function') renderInputTable();
-                        if (pageId === 'p-sys' && typeof renderSysOverview === 'function') renderSysOverview();
-                        if (pageId === 'p-monitor' && typeof renderMonitor === 'function') renderMonitor();
-                        if (pageId === 'p-dm' && typeof renderDM === 'function') renderDM();
-                        if (pageId === 'p-loss' && typeof renderLoss === 'function') renderLoss();
-                        if (pageId === 'p-trend' && typeof renderTrend === 'function') renderTrend();
-                        if (pageId === 'p-report' && typeof renderReport === 'function') renderReport();
-                        if (pageId === 'p-improve-track' && typeof renderImproveProjects === 'function') renderImproveProjects();
                     }
                 }
                 setTimeout(closeDrawer, 200);
-            });
+            };
         });
         
-        // resize 回桌面时清理
-        window.addEventListener('resize', function() {
-            if (!isMobile()) {
-                document.body.classList.remove('is-mobile');
-                closeDrawer();
-                var existingFab = document.getElementById('mobile-menu-btn');
-                if (existingFab) existingFab.remove();
-                var existingDrawer = document.getElementById('mobile-drawer');
-                if (existingDrawer) existingDrawer.remove();
-                var existingOverlay = document.getElementById('mobile-drawer-overlay');
-                if (existingOverlay) existingOverlay.remove();
-            } else {
-                document.body.classList.add('is-mobile');
-            }
-        });
-        
-        console.log('[Mobile] 浮动菜单初始化完成，' + navItems.length + ' 个导航项');
+        console.log('[Mobile] 菜单初始化完成，' + navItems.length + ' 个导航项');
     })();
     </script>
     </body>

@@ -1,17 +1,38 @@
 /* ==========================================================================
-   移动端自适应 CSS v2
-   所有规则带 body.is-mobile 前缀 → 只在移动端 JS 添加该 class 后生效
-   桌面端 0 影响（body 没有 .is-mobile class）
+   移动端自适应 CSS v3
+   全部 @media (max-width: 768px) 包裹 → 桌面端 0 影响
+   核心思路：隐藏侧栏 → viewport 全宽 → 浮动菜单按钮
    创建日期：2026-05-22
    ========================================================================== */
 
-/* ============================
-   1. 全局基调
-   ============================ */
-body.is-mobile * { box-sizing: border-box; }
+@media (max-width: 768px) {
 
-body.is-mobile {
-    font-size: 12px !important;
+/* ============================================================
+   1. 核心布局修复：侧栏隐藏 + viewport 全宽
+   ============================================================ */
+
+/* 侧栏隐藏 */
+aside.sidebar,
+.sidebar {
+    display: none !important;
+}
+
+/* viewport 全宽 — 使用相邻兄���选择器兜底.从原CSS可能存在的多种组合*/
+main.viewport,
+.viewport {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.sidebar + .viewport,
+.sidebar.collapsed + .viewport {
+    margin-left: 0 !important;
+    width: 100% !important;
+}
+
+/* body 滚动修复 */
+body {
     overflow-x: hidden !important;
     overflow-y: auto !important;
     height: auto !important;
@@ -20,64 +41,39 @@ body.is-mobile {
     flex-direction: column !important;
 }
 
-/* ============================
-   2. 侧边栏 → 隐藏，用浮动汉堡代替
-   ============================ */
-body.is-mobile aside.sidebar,
-body.is-mobile .sidebar {
-    display: none !important;
-}
-
-/* ============================
-   3. Viewport → 全宽
-   ============================ */
-body.is-mobile main.viewport,
-body.is-mobile .viewport {
-    margin-left: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-}
-
-/* ============================
-   4. 页面容器
-   ============================ */
-body.is-mobile .page-container {
+.page-container {
     height: auto !important;
     min-height: 0 !important;
     flex: 1 1 auto !important;
     overflow: visible !important;
 }
 
-body.is-mobile .page {
+.page {
     padding: 4px !important;
     overflow: visible !important;
 }
 
-body.is-mobile .card {
+.card {
     padding: 8px !important;
     margin-bottom: 6px !important;
     border-radius: 6px !important;
 }
 
-body.is-mobile .section-title {
+.section-title {
     flex-wrap: wrap !important;
     gap: 4px !important;
 }
 
-body.is-mobile .section-title h3 {
+.section-title h3 {
     font-size: 13px !important;
 }
 
-/* ============================
-   5. 顶栏 compact
-   ============================ */
-body.is-mobile header.global-topbar,
-body.is-mobile .global-topbar {
+/* ============================================================
+   2. 顶栏 compact
+   ============================================================ */
+
+header.global-topbar,
+.global-topbar {
     height: auto !important;
     min-height: 40px !important;
     padding: 4px 6px !important;
@@ -89,52 +85,50 @@ body.is-mobile .global-topbar {
     align-items: center !important;
 }
 
-body.is-mobile #cloud-status-badge {
+#cloud-status-badge {
     font-size: 10px !important;
     white-space: nowrap !important;
 }
 
-body.is-mobile .btn-history {
+.btn-history {
     width: 30px !important;
     height: 30px !important;
     padding: 0 !important;
     font-size: 11px !important;
 }
 
-body.is-mobile #lang-selector {
+#lang-selector {
     font-size: 11px !important;
     margin-right: 3px !important;
     max-width: 40px !important;
 }
 
-body.is-mobile #ai-model-selector {
+#ai-model-selector {
     display: none !important;
 }
 
-body.is-mobile span[data-i18n="global_date"] {
+span[data-i18n="global_date"] {
     font-size: 9px !important;
     white-space: nowrap !important;
 }
 
-body.is-mobile #globalDate {
+#globalDate {
     font-size: 10px !important;
     max-width: 100px !important;
     padding: 3px 4px !important;
 }
 
-body.is-mobile .global-topbar > div:first-child { order: 0 !important; }
-body.is-mobile .global-topbar > div:last-child { order: 1 !important; }
+/* ============================================================
+   3. 浮动菜单按钮（右下角）
+   ============================================================ */
 
-/* ============================
-   6. 浮动汉堡按钮
-   ============================ */
-body.is-mobile #mobile-menu-btn {
+#mobile-menu-btn {
     position: fixed !important;
     bottom: 16px !important;
     right: 16px !important;
     width: 50px !important;
     height: 50px !important;
-    background: var(--gradient-brand, linear-gradient(135deg, #0092D8, #33a8e0)) !important;
+    background: linear-gradient(135deg, #0092D8 0%, #33a8e0 100%) !important;
     color: white !important;
     border: none !important;
     border-radius: 50% !important;
@@ -148,14 +142,15 @@ body.is-mobile #mobile-menu-btn {
     transition: transform 0.2s !important;
 }
 
-body.is-mobile #mobile-menu-btn:active {
+#mobile-menu-btn:active {
     transform: scale(0.9) !important;
 }
 
-/* ============================
-   7. 移动端抽屉菜单
-   ============================ */
-body.is-mobile #mobile-drawer {
+/* ============================================================
+   4. 抽屉菜单（左滑出）
+   ============================================================ */
+
+#mobile-drawer {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
@@ -163,18 +158,18 @@ body.is-mobile #mobile-drawer {
     height: 100% !important;
     background: linear-gradient(180deg, #0083c4 0%, #0092D8 100%) !important;
     z-index: 10001 !important;
-    box-shadow: 4px 0 30px rgba(0,0,0,0.3) !important;
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.3) !important;
     display: flex !important;
     flex-direction: column !important;
     transform: translateX(-100%) !important;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-body.is-mobile #mobile-drawer.open {
+#mobile-drawer.open {
     transform: translateX(0) !important;
 }
 
-body.is-mobile #mobile-drawer-header {
+#mobile-drawer-header {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -183,10 +178,10 @@ body.is-mobile #mobile-drawer-header {
     color: white !important;
     font-size: 16px !important;
     font-weight: 800 !important;
-    box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4) !important;
+    flex-shrink: 0 !important;
 }
 
-body.is-mobile #mobile-drawer-close {
+#mobile-drawer-close {
     background: none !important;
     border: none !important;
     color: white !important;
@@ -195,20 +190,20 @@ body.is-mobile #mobile-drawer-close {
     padding: 4px !important;
 }
 
-body.is-mobile #mobile-drawer-body {
+#mobile-drawer-body {
     flex: 1 !important;
     overflow-y: auto !important;
     padding: 8px 0 !important;
 }
 
-body.is-mobile .mobile-nav-item {
+.mobile-nav-item {
     display: flex !important;
     align-items: center !important;
     gap: 12px !important;
-    padding: 14px 18px !important;
+    padding: 16px 18px !important;
     background: none !important;
     border: none !important;
-    color: rgba(255,255,255,0.9) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
     cursor: pointer !important;
@@ -218,100 +213,110 @@ body.is-mobile .mobile-nav-item {
     transition: all 0.2s !important;
 }
 
-body.is-mobile .mobile-nav-item:active {
-    background: rgba(255,255,255,0.15) !important;
-    border-left-color: rgba(255,255,255,0.5) !important;
+.mobile-nav-item:active {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-left-color: rgba(255, 255, 255, 0.5) !important;
     padding-left: 22px !important;
 }
 
-body.is-mobile .mobile-nav-item i {
+.mobile-nav-item i {
     width: 20px !important;
     text-align: center !important;
     font-size: 16px !important;
 }
 
-/* 遮罩 */
-body.is-mobile #mobile-drawer-overlay {
+/* 遮罩层 */
+#mobile-drawer-overlay {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    background: rgba(0,0,0,0.45) !important;
+    background: rgba(0, 0, 0, 0.45) !important;
     z-index: 10000 !important;
     display: none !important;
 }
 
-body.is-mobile #mobile-drawer-overlay.show {
+#mobile-drawer-overlay.show {
     display: block !important;
 }
 
-/* ============================
-   8. 按钮 & 输入
-   ============================ */
-body.is-mobile .btn,
-body.is-mobile button.btn,
-body.is-mobile button:not(.nav-link):not(.toggle-btn):not(.btn-history):not(#mobile-menu-btn):not(#mobile-drawer-close):not(.mobile-nav-item) {
+/* 桌面端默认隐藏这些移动端专用元素 */
+#mobile-menu-btn,
+#mobile-drawer,
+#mobile-drawer-overlay {
+    display: none; /* 被 @media 覆盖 */
+}
+
+/* ============================================================
+   5. 按钮 & 输入
+   ============================================================ */
+
+.btn,
+button.btn,
+button:not(.nav-link):not(.toggle-btn):not(.btn-history):not(#mobile-menu-btn):not(#mobile-drawer-close):not(.mobile-nav-item) {
     font-size: 11px !important;
     padding: 5px 8px !important;
     min-height: 34px !important;
     white-space: nowrap !important;
 }
 
-body.is-mobile input,
-body.is-mobile select,
-body.is-mobile textarea {
-    font-size: 13px !important; /* 防 iOS 缩放 */
+input,
+select,
+textarea {
+    font-size: 13px !important; /* 防 iOS 自动缩放 */
 }
 
-/* ============================
-   9. 表格 → 水平滑动
-   ============================ */
-body.is-mobile .table-wrap {
+/* ============================================================
+   6. 表格 → 水平滑动
+   ============================================================ */
+
+.table-wrap {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
     max-height: none !important;
 }
 
-body.is-mobile table.grid {
+table.grid {
     min-width: 480px !important;
 }
 
-body.is-mobile table.grid th,
-body.is-mobile table.grid td {
+table.grid th,
+table.grid td {
     font-size: 10px !important;
     padding: 2px 3px !important;
     height: auto !important;
 }
 
-body.is-mobile table.grid input,
-body.is-mobile table.grid select {
+table.grid input,
+table.grid select {
     font-size: 10px !important;
 }
 
-body.is-mobile table.excel-grid {
+table.excel-grid {
     min-width: 650px !important;
 }
 
-body.is-mobile table.excel-grid th,
-body.is-mobile table.excel-grid td {
+table.excel-grid th,
+table.excel-grid td {
     font-size: 10px !important;
     padding: 2px 3px !important;
 }
 
-body.is-mobile .excel-container {
+.excel-container {
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
 }
 
-/* ============================
-   10. 弹窗 → 底部弹出
-   ============================ */
-body.is-mobile .modal-overlay {
+/* ============================================================
+   7. 弹窗 → 底部弹出
+   ============================================================ */
+
+.modal-overlay {
     align-items: flex-end !important;
 }
 
-body.is-mobile .paste-box {
+.paste-box {
     width: 100% !important;
     max-width: 100% !important;
     max-height: 80vh !important;
@@ -321,98 +326,114 @@ body.is-mobile .paste-box {
     overflow-y: auto !important;
 }
 
-body.is-mobile .modal-box {
+.modal-box {
     max-width: 100% !important;
     width: 100% !important;
     border-radius: 12px 12px 0 0 !important;
 }
 
-body.is-mobile .paste-area {
+.paste-area {
     height: 150px !important;
     font-size: 12px !important;
 }
 
-/* ============================
-   11. 系统运作
-   ============================ */
-body.is-mobile .sys-grid {
+/* ============================================================
+   8. 系统运作
+   ============================================================ */
+
+.sys-grid {
     flex-direction: column !important;
     gap: 6px !important;
 }
 
-body.is-mobile .sys-box {
+.sys-box {
     width: 100% !important;
     padding: 8px !important;
 }
 
-body.is-mobile .sys-kpi-strip { flex-wrap: wrap !important; gap: 3px !important; }
-body.is-mobile .sys-kpi-mini { min-width: 45% !important; flex: 1 !important; }
+.sys-kpi-strip {
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+}
 
-body.is-mobile .sys-detail-panel {
+.sys-kpi-mini {
+    min-width: 45% !important;
+    flex: 1 !important;
+}
+
+.sys-detail-panel {
     width: 100% !important;
     left: 0 !important;
 }
 
-body.is-mobile .sys-detail-box {
+.sys-detail-box {
     width: 100% !important;
     max-width: 100% !important;
     border-radius: 0 !important;
     max-height: 95vh !important;
 }
 
-body.is-mobile .sys-detail-toolbar { flex-wrap: wrap !important; gap: 3px !important; }
+.sys-detail-toolbar {
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+}
 
-/* ============================
-   12. 改善 & LOSS
-   ============================ */
-body.is-mobile .improve-filter-bar,
-body.is-mobile .loss-toolbar {
+/* ============================================================
+   9. 改善 & LOSS
+   ============================================================ */
+
+.improve-filter-bar,
+.loss-toolbar {
     flex-wrap: wrap !important;
     gap: 4px !important;
     overflow-x: auto !important;
 }
 
-body.is-mobile .improve-filter-bar select,
-body.is-mobile .improve-filter-bar input,
-body.is-mobile .loss-toolbar input,
-body.is-mobile .loss-toolbar button,
-body.is-mobile .loss-toolbar select {
+.improve-filter-bar select,
+.improve-filter-bar input,
+.loss-toolbar input,
+.loss-toolbar button,
+.loss-toolbar select {
     font-size: 11px !important;
 }
 
-body.is-mobile .loss-table { min-width: 650px !important; }
+.loss-table {
+    min-width: 650px !important;
+}
 
-/* ============================
-   13. 报告
-   ============================ */
-body.is-mobile .report-filter-bar {
+/* ============================================================
+   10. 报告 & 监控
+   ============================================================ */
+
+.report-filter-bar {
     flex-wrap: wrap !important;
     gap: 3px !important;
 }
 
-body.is-mobile .report-filter-bar label { font-size: 11px !important; }
+.report-filter-bar label {
+    font-size: 11px !important;
+}
 
-/* ============================
-   14. 图表
-   ============================ */
-body.is-mobile canvas,
-body.is-mobile .chart-container,
-body.is-mobile .chart-wrapper {
+canvas,
+.chart-container,
+.chart-wrapper {
     max-width: 100% !important;
     height: auto !important;
 }
 
-/* ============================
-   15. 粒子 → 禁用
-   ============================ */
-body.is-mobile #particles-js {
+/* ============================================================
+   11. 粒子 → 禁用（性能）
+   ============================================================ */
+
+#particles-js {
     display: none !important;
 }
 
-/* ============================
-   16. Toast
-   ============================ */
-body.is-mobile #toast {
+/* ============================================================
+   12. Toast
+   ============================================================ */
+
+#toast {
     top: 50px !important;
     right: 8px !important;
     left: 8px !important;
@@ -421,64 +442,66 @@ body.is-mobile #toast {
     padding: 8px 12px !important;
 }
 
-/* ============================
-   17. 详情面板 & 设置
-   ============================ */
-body.is-mobile .settings-panel {
+/* ============================================================
+   13. 系统详情 & 设置面板
+   ============================================================ */
+
+.settings-panel {
     width: 100% !important;
     left: 0 !important;
 }
 
-body.is-mobile .settings-box {
+.settings-box {
     width: 100% !important;
     max-width: 100% !important;
     border-radius: 0 !important;
 }
 
-/* ============================
-   18. 改善海报 AI 部分
-   ============================ */
-body.is-mobile .ai-html-content {
+/* ============================================================
+   14. AI 总结内容
+   ============================================================ */
+
+.ai-html-content {
     font-size: 12px !important;
 }
 
-body.is-mobile .ai-html-content table {
+.ai-html-content table {
     font-size: 11px !important;
     min-width: 360px !important;
 }
 
-/* ============================
-   19. 触摸优化
-   ============================ */
-body.is-mobile * {
+/* ============================================================
+   15. 触摸优化 + hover 禁用
+   ============================================================ */
+
+* {
     -webkit-tap-highlight-color: rgba(0, 146, 216, 0.15) !important;
 }
 
-body.is-mobile .nav-link:hover,
-body.is-mobile .card:hover,
-body.is-mobile table.grid tbody tr:hover td,
-body.is-mobile table.excel-grid tbody tr:hover td {
-    /* 禁用手势 hover，触屏不需要 */
+.nav-link:hover,
+.card:hover,
+table.grid tbody tr:hover td,
+table.excel-grid tbody tr:hover td {
     background: inherit !important;
-    padding-left: 18px !important;
     box-shadow: none !important;
-    border-color: transparent !important;
+    transform: none !important;
 }
 
-/* ============================
-   20. 安全兜底
-   ============================ */
-body.is-mobile img,
-body.is-mobile canvas,
-body.is-mobile svg,
-body.is-mobile iframe {
+/* ============================================================
+   16. 安全兜底
+   ============================================================ */
+
+img,
+canvas,
+svg,
+iframe {
     max-width: 100% !important;
     height: auto !important;
 }
 
-body.is-mobile div[style*="width:"],
-body.is-mobile div[style*="height:"],
-body.is-mobile section[style*="width:"],
-body.is-mobile section[style*="height:"] {
+div[style*="width:"],
+div[style*="height:"] {
     max-width: 100% !important;
 }
+
+} /* end @media (max-width: 768px) */
