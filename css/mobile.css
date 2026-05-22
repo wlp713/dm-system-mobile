@@ -1,0 +1,599 @@
+/* ==========================================================================
+   移动端自适应 CSS — 仅 @media (max-width: 768px) 生效
+   桌面端（宽度 > 768px）不受任何影响
+   创建日期：2026-05-22
+   ========================================================================== */
+
+@media (max-width: 768px) {
+
+    /* ============================
+       1. 全局重置：让页面在手机上全屏，无滚动条溢出
+       ============================ */
+    html, body {
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100vh;
+        font-size: 12px !important;
+    }
+
+    body {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* ============================
+       2. 侧边栏 → 隐藏桌面侧栏
+       ============================ */
+    aside.sidebar, .sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 240px !important;
+        height: 100vh !important;
+        z-index: 10000 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 4px 0 30px rgba(0,0,0,0.2) !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* 侧栏展开状态 */
+    aside.sidebar.mobile-open, .sidebar.mobile-open {
+        transform: translateX(0) !important;
+    }
+
+    /* ============================
+       3. 侧栏遮罩层（用 JS 动态创建）
+       ============================ */
+    .sidebar-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: rgba(0,0,0,0.4) !important;
+        z-index: 9999 !important;
+        display: none !important;
+    }
+    .sidebar-overlay.active {
+        display: block !important;
+    }
+
+    /* ============================
+       4. Viewport → 全宽，无 margin-left
+       ============================ */
+    main.viewport, .viewport {
+        margin-left: 0 !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        flex-grow: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    /* ============================
+       5. 全局顶栏 → 紧凑布局
+       ============================ */
+    header.global-topbar, .global-topbar {
+        height: auto !important;
+        min-height: 44px !important;
+        padding: 6px 8px !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .global-topbar .flex-row:first-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .global-topbar .flex-row:last-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    /* 顶栏：隐藏非核心元素 */
+    #cloud-status-badge {
+        font-size: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    .global-topbar .btn-history {
+        width: 32px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        font-size: 12px !important;
+    }
+
+    /* 撤销/重做按钮行调整 */
+    .global-topbar .flex-row:last-child > div:first-child {
+        margin-right: 6px !important;
+        padding-right: 6px !important;
+        gap: 4px !important;
+    }
+
+    /* 语言选择器 */
+    #lang-selector {
+        font-size: 12px !important;
+        margin-right: 4px !important;
+        max-width: 50px !important;
+        overflow: hidden !important;
+    }
+
+    /* AI模型选择器 */
+    #ai-model-selector {
+        display: none !important;
+        /* 手机上隐藏模型选择器，节省空间 */
+    }
+
+    /* 全局日期标签 */
+    .global-topbar span[data-i18n="global_date"] {
+        font-size: 10px !important;
+        white-space: nowrap !important;
+    }
+
+    /* 日期输入框 */
+    #globalDate {
+        font-size: 11px !important;
+        max-width: 120px !important;
+        padding: 4px 6px !important;
+    }
+
+    /* ============================
+       6. 汉堡菜单按钮（移动端可见）
+       ============================ */
+    .mobile-hamburger {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 36px !important;
+        height: 36px !important;
+        background: var(--midea-blue) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 6px !important;
+        cursor: pointer !important;
+        font-size: 16px !important;
+        margin-right: 6px !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* 桌面端隐藏汉堡菜单 */
+    .mobile-hamburger {
+        display: none !important;
+    }
+
+    /* ============================
+       7. 页面容器
+       ============================ */
+    .page-container {
+        height: auto !important;
+        min-height: calc(100vh - 56px) !important;
+        overflow: visible !important;
+    }
+
+    .page {
+        padding: 6px !important;
+        overflow: visible !important;
+    }
+
+    .card {
+        padding: 10px !important;
+        margin-bottom: 8px !important;
+        border-radius: 6px !important;
+    }
+
+    .section-title {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .section-title h3 {
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+
+    /* ============================
+       8. 按钮组 → 紧凑、可滚动
+       ============================ */
+    .flex-row {
+        gap: 4px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .btn, button.btn, button, .card button {
+        font-size: 11px !important;
+        padding: 6px 10px !important;
+        min-height: 36px !important;
+        white-space: nowrap !important;
+    }
+
+    button.btn-primary, button.btn-success, button.btn-ai, 
+    button[style*="background"], button:not(.nav-link):not(.toggle-btn):not(.btn-history):not(.mobile-hamburger) {
+        font-size: 11px !important;
+        padding: 6px 10px !important;
+    }
+
+    /* ============================
+       9. 表格 → 水平可滑动
+       ============================ */
+    .table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        max-height: none !important;
+        width: 100% !important;
+    }
+
+    table.grid {
+        min-width: 500px !important;
+    }
+
+    table.grid th, table.grid td {
+        font-size: 10px !important;
+        padding: 3px 4px !important;
+        height: auto !important;
+        min-height: 28px !important;
+    }
+
+    table.grid input, table.grid select {
+        font-size: 10px !important;
+    }
+
+    /* excel-grid 输入表格 */
+    table.excel-grid {
+        min-width: 700px !important;
+    }
+
+    table.excel-grid th, table.excel-grid td {
+        font-size: 10px !important;
+        padding: 3px 4px !important;
+    }
+
+    .excel-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    /* ============================
+       10. 弹窗 → 全屏或近全屏
+       ============================ */
+    .modal-overlay {
+        align-items: flex-end !important;
+        justify-content: center !important;
+    }
+
+    .paste-box, .modal-overlay .paste-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 85vh !important;
+        padding: 16px !important;
+        margin: 0 !important;
+        border-radius: 12px 12px 0 0 !important;
+        overflow-y: auto !important;
+    }
+
+    .modal-box {
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .paste-area {
+        height: 180px !important;
+        font-size: 12px !important;
+    }
+
+    /* ============================
+       11. 系统运作 → sys-grid/sys-box
+       ============================ */
+    .sys-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+    }
+
+    .sys-box {
+        width: 100% !important;
+        padding: 10px !important;
+    }
+
+    .sys-kpi-strip {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    .sys-kpi-mini {
+        min-width: 45% !important;
+        flex: 1 !important;
+    }
+
+    .sys-detail-table {
+        min-width: 600px !important;
+    }
+
+    /* ============================
+       12. 改善项目跟踪
+       ============================ */
+    .improve-filter-bar {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        overflow-x: auto !important;
+    }
+
+    .improve-filter-bar select, .improve-filter-bar input {
+        font-size: 11px !important;
+        max-width: 100px !important;
+    }
+
+    /* ============================
+       13. 每日生产看板 → 监控图、KPI
+       ============================ */
+    .monitor-grid, .monitor-kpi-strip {
+        flex-wrap: wrap !important;
+    }
+
+    .monitor-kpi-item {
+        min-width: 45% !important;
+        flex: 1 !important;
+    }
+
+    .chart-container, canvas {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    /* ============================
+       14. LOSS 管控
+       ============================ */
+    .loss-toolbar {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    .loss-toolbar input, .loss-toolbar button, .loss-toolbar select {
+        font-size: 11px !important;
+        padding: 4px 8px !important;
+    }
+
+    .loss-table {
+        min-width: 700px !important;
+    }
+
+    /* ============================
+       15. 趋势分析
+       ============================ */
+    #p-trend select, #p-trend input, #p-trend button {
+        font-size: 11px !important;
+    }
+
+    .trend-controls {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    /* ============================
+       16. 全景报告 → 报告筛选栏
+       ============================ */
+    .report-filter-bar {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    .report-filter-bar label {
+        font-size: 11px !important;
+    }
+
+    /* ============================
+       17. 系统详情面板
+       ============================ */
+    .sys-detail-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+    }
+
+    .sys-detail-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        max-height: 95vh !important;
+    }
+
+    .sys-detail-toolbar {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+
+    .sys-detail-toolbar input, .sys-detail-toolbar select, .sys-detail-toolbar label {
+        font-size: 11px !important;
+    }
+
+    /* ============================
+       18. 设备点检弹窗
+       ============================ */
+    #equip-photo-modal .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 12px !important;
+    }
+
+    /* ============================
+       19. 设置面板
+       ============================ */
+    .settings-panel {
+        width: 100% !important;
+        left: 0 !important;
+    }
+
+    .settings-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        max-height: 95vh !important;
+    }
+
+    /* ============================
+       20. 粒子效果 → 手机上禁用（性能）
+       ============================ */
+    #particles-js {
+        display: none !important;
+    }
+
+    /* ============================
+       21. 小提示（toast）
+       ============================ */
+    #toast {
+        top: 60px !important;
+        right: 10px !important;
+        left: 10px !important;
+        width: auto !important;
+        font-size: 12px !important;
+        padding: 8px 12px !important;
+    }
+
+    /* ============================
+       22. AI 总结内容
+       ============================ */
+    .ai-html-content {
+        font-size: 12px !important;
+    }
+
+    .ai-html-content table {
+        font-size: 11px !important;
+        min-width: 400px !important;
+    }
+
+    /* ============================
+       23. 输入区优化
+       ============================ */
+    textarea, input[type="text"], input[type="number"], input[type="date"], select {
+        font-size: 13px !important;  /* 手机上至少 13px 防自动缩放 */
+    }
+
+    .memo-box {
+        font-size: 12px !important;
+    }
+
+    /* ============================
+       24. 改善项目海报生成等
+       ============================ */
+    #sys-ai-repeat-wrapper {
+        margin-bottom: 8px !important;
+    }
+
+    /* ============================
+       25. Drop zone
+       ============================ */
+    #drop-zone {
+        width: calc(100% - 16px) !important;
+        height: calc(100% - 16px) !important;
+        margin: 8px !important;
+    }
+
+    #drop-zone i {
+        font-size: 40px !important;
+    }
+
+    #drop-zone p {
+        font-size: 16px !important;
+    }
+
+    /* ============================
+       26. save-indicator（侧栏底部）
+       ============================ */
+    #save-indicator {
+        font-size: 9px !important;
+        padding: 2px 6px !important;
+    }
+
+    /* ============================
+       27. 侧栏导航按钮 touch 优化
+       ============================ */
+    .nav-link {
+        padding: 16px 18px !important;
+        font-size: 13px !important;
+        min-height: 48px !important;
+    }
+
+    .sidebar-header {
+        height: 50px !important;
+        padding: 0 14px !important;
+    }
+
+    .sidebar-header h2 {
+        font-size: 14px !important;
+    }
+
+    /* ============================
+       28. 全局日期选择器区域包裹
+       ============================ */
+    .global-topbar > div:first-child {
+        order: 0 !important;
+    }
+
+    .global-topbar > div:last-child {
+        order: 1 !important;
+    }
+
+    /* ============================
+       29. 安全兜底：任何 width:xxxpx / height:xxxpx 的固定宽高溢出
+       ============================ */
+    div[style*="width:"], div[style*="height:"], 
+    section[style*="width:"], section[style*="height:"] {
+        max-width: 100% !important;
+    }
+
+    img, canvas, svg {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    iframe {
+        max-width: 100% !important;
+    }
+
+    /* ============================
+       30. 选中状态反色（触控友好）
+       ============================ */
+    * {
+        -webkit-tap-highlight-color: rgba(0, 146, 216, 0.15) !important;
+    }
+
+    /* 禁用 hover 效果（触屏设备 hover 容易卡住） */
+    .nav-link:hover {
+        background: transparent !important;
+        padding-left: 18px !important;
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow) !important;
+        border-color: var(--border) !important;
+    }
+
+    .sys-box:hover, .sys-chip:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    table.grid tbody tr:hover td {
+        background: transparent !important;
+    }
+
+    table.excel-grid tbody tr:hover td {
+        background: transparent !important;
+    }
+
+} /* end @media (max-width: 768px) */
